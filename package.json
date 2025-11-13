@@ -1,0 +1,40 @@
+{
+  "name": "fluxbubble",
+  "version": "1.0.0",
+  "description": "MIROZA.FF Desktop App",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "author": "3iztools",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^39.1.2",
+    "electron-builder": "24.13.3"
+  },
+  "build": {
+    "appId": "com.misora.fluxbubble",
+    "productName": "Misora FF Shop",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  }
+}

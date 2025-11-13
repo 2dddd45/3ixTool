@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIROZA.FF Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'Roboto', sans-serif; overflow-x:hidden; color:#333; margin:0; }
+canvas#bgCanvas { position: fixed; top:0; left:0; width:100%; height:100%; z-index:-1; }
+
+header {
+    text-align:center; padding:60px 20px; background:rgba(46,125,50,0.85);
+    color:white; border-radius:0 0 25px 25px; position:relative; overflow:hidden;
+}
+header h1 { font-family:'Montserrat',sans-serif; font-size:3rem; }
+header p { margin-top:10px; font-size:1.3rem; }
+
+nav {
+    display:flex; justify-content:center; flex-wrap:wrap; background:rgba(46,125,50,0.9);
+    padding:12px 0; border-radius:0 0 10px 10px;
+}
+nav a { color:white; text-decoration:none; margin:8px 15px; font-size:1.2rem; font-weight:bold; font-family:'Montserrat',sans-serif; transition:0.3s; }
+nav a:hover { color:#c8e6c9; }
+
+.container {
+    max-width:1200px; margin:40px auto; padding:0 20px;
+    backdrop-filter:blur(6px); border-radius:20px; background:rgba(255,255,255,0.85);
+    box-shadow:0 4px 25px rgba(0,0,0,0.2);
+}
+
+.section-title { font-family:'Montserrat',sans-serif; font-size:2rem; color:#2e7d32; margin-bottom:25px; text-align:center; }
+
+.shop-grid { display:flex; flex-wrap:wrap; gap:25px; justify-content:center; }
+
+.product {
+    background:white; border-radius:15px; padding:20px; width:270px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.15); text-align:center; position:relative;
+    transition:transform 0.3s,box-shadow 0.3s;
+}
+.product:hover { transform:translateY(-5px); box-shadow:0 10px 30px rgba(0,0,0,0.2); }
+.product img { width:120px; height:120px; margin-bottom:15px; border-radius:15px; }
+.product h3 { color:#2e7d32; margin-bottom:10px; font-family:'Montserrat',sans-serif; }
+.product p { color:#4caf50; margin-bottom:10px; }
+.product .price { font-weight:bold; color:#ff5722; margin-bottom:15px; }
+
+.btn {
+    display:inline-flex; align-items:center; justify-content:center; margin:5px;
+    padding:10px 18px; border-radius:12px; text-decoration:none; font-weight:bold;
+    transition:0.3s; font-family:'Montserrat',sans-serif; cursor:pointer; gap:8px;
+}
+.btn-buy { background:#4caf50; color:white; }
+.btn-buy:hover { background:#2e7d32; transform:scale(1.05); }
+.btn-whatsapp { background:#25D366; color:white; }
+.btn-whatsapp:hover { background:#128c7e; transform:scale(1.05); }
+
+.cart-counter {
+    position:absolute; top:12px; right:12px; background:#ff5722; color:white;
+    font-weight:bold; font-size:0.9rem; width:24px; height:24px; display:flex;
+    align-items:center; justify-content:center; border-radius:50%;
+}
+
+/* Cart Sidebar */
+#cartSidebar {
+    position:fixed; top:0; right:-420px; width:420px; height:100%; 
+    background:rgba(255,255,255,0.95); backdrop-filter:blur(10px); 
+    box-shadow:-6px 0 30px rgba(0,0,0,0.25); padding:25px; 
+    transition:0.4s; z-index:1000; overflow-y:auto; border-radius:25px 0 0 25px;
+}
+#cartSidebar.active { right:0; }
+#cartSidebar h2 { color:#2e7d32; margin-bottom:20px; text-align:center; font-size:1.8rem; }
+.cart-item { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; padding:10px; border-radius:15px; background:rgba(76,175,80,0.1); box-shadow:0 4px 10px rgba(0,0,0,0.1); transition:0.3s; }
+.cart-item:hover { background:rgba(76,175,80,0.2); transform:translateX(3px); }
+.cart-item span { margin:0 5px; font-size:0.95rem; }
+.cart-item input { width:55px; text-align:center; border-radius:8px; border:1px solid #2e7d32; padding:3px; }
+.remove-item { background:#ff5252; color:white; border:none; padding:5px 8px; border-radius:50%; cursor:pointer; transition:0.3s; }
+.remove-item:hover { background:#d32f2f; transform:scale(1.2); }
+
+#cartTotal { font-weight:bold; color:#2e7d32; text-align:right; font-size:1.2rem; margin-top:15px; }
+
+#codeInputContainer { display:flex; margin-top:10px; gap:10px; justify-content:center; }
+#promoCode { flex:1; padding:8px 10px; border-radius:10px; border:1px solid #2e7d32; font-size:1rem; }
+#applyCode { padding:8px 15px; border-radius:10px; border:none; background:#4caf50; color:white; cursor:pointer; transition:0.3s; }
+#applyCode:hover { background:#2e7d32; }
+
+#completeOrder { width:100%; padding:12px; margin-top:15px; border-radius:15px; border:none; background:#ff9800; color:white; font-weight:bold; cursor:pointer; display:none; transition:0.3s; }
+#completeOrder:hover { background:#e65100; }
+
+#cartSnapshot { margin-top:15px; font-size:1rem; display:none; }
+
+#cartToggle {
+    position:fixed; top:20px; right:20px; background:#4caf50; color:white; padding:12px 18px;
+    border-radius:50px; font-size:1.2rem; cursor:pointer; z-index:1100; box-shadow:0 4px 15px rgba(0,0,0,0.3);
+}
+
+footer { text-align:center; padding:15px; background:rgba(46,125,50,0.85); color:white; font-size:0.9rem; border-radius:0 0 15px 15px; margin-top:50px; opacity:0.7; }
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<header>
+    <h1>MIROZA.FF Shop</h1>
+    <p>Buy your favorite tools, apps, and games easily!</p>
+</header>
+
+<nav>
+    <a href="#shop">Shop</a>
+    <a href="#tutorials">Tutorials</a>
+    <a href="#ads">Promotions</a>
+    <a href="#contact">Contact</a>
+</nav>
+
+<div id="cartToggle"><i class="fas fa-shopping-cart"></i> Cart (<span id="cartCount">0</span>)</div>
+
+<div id="cartSidebar">
+    <h2>Your Cart</h2>
+    <div id="cartItems"></div>
+    <div id="cartTotal">Total: $0</div>
+
+    <div id="codeInputContainer">
+        <input type="text" id="promoCode" placeholder="Enter code e.g. HSC2025">
+        <button id="applyCode">Apply Code</button>
+    </div>
+
+    <button id="completeOrder">Complete Order</button>
+    <button id="cartSnapshot" class="btn btn-buy">📸 Save Cart / Send WhatsApp</button>
+</div>
+
+<div class="container">
+
+    <div id="shop" class="section">
+        <h2 class="section-title">Latest Products</h2>
+        <div class="shop-grid">
+            <div class="product" data-price="5" data-file="file1.zip">
+                <img src="images/app_android.png" alt="Mod Minecraft">
+                <h3>Mod Minecraft</h3>
+                <p>Enhance your game experience with this tool.</p>
+                <div class="price">$5</div>
+                <button class="btn btn-buy add-to-cart">Add to Cart</button>
+                <a class="btn btn-whatsapp" href="https://wa.me/212660362837?text=Hello%20I%20want%20this%20product" target="_blank">
+                    <i class="fab fa-whatsapp"></i> Contact
+                </a>
+            </div>
+            <div class="product" data-price="7" data-file="file2.zip">
+                <img src="images/app_android.png" alt="App Android">
+                <h3>App Android</h3>
+                <p>Boost your phone performance with this app.</p>
+                <div class="price">$7</div>
+                <button class="btn btn-buy add-to-cart">Add to Cart</button>
+                <a class="btn btn-whatsapp" href="https://wa.me/212660362837?text=Hello%20I%20want%20this%20product" target="_blank">
+                    <i class="fab fa-whatsapp"></i> Contact
+                </a>
+            </div>
+            <div class="product" data-price="10" data-file="file3.zip">
+                <img src="images/app_android.png" alt="PC Tool">
+                <h3>PC Tool</h3>
+                <p>Improve your computer’s performance with this tool.</p>
+                <div class="price">$10</div>
+                <button class="btn btn-buy add-to-cart">Add to Cart</button>
+                <a class="btn btn-whatsapp" href="https://wa.me/212660362837?text=Hello%20I%20want%20this%20product" target="_blank">
+                    <i class="fab fa-whatsapp"></i> Contact
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="ads" class="section">
+        <h2 class="section-title">🔥 Special Offer!</h2>
+        <p>Get 20% off if you enter from our special link.</p>
+    </div>
+
+    <div id="tutorials" class="section">
+    <h2 class="section-title">Tutorial Video</h2>
+    <video controls width="100%" height="400" style="border-radius:15px;">
+        <source src="videos/tutorial.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    <p style="margin-top:10px; color:#2e7d32;">Watch the tutorial video directly from your files.</p>
+</div>
+
+
+    <div id="contact" class="section">
+        <h2 class="section-title">Contact Us</h2>
+        <a class="btn btn-whatsapp" href="https://wa.me/212660362837?text=Hello%20I%20want%20this%20product" target="_blank">
+            <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+        </a>
+    </div>
+
+</div>
+
+<footer>
+    <p>&copy; MIROZA.FF</p>
+</footer>
+
+<script>
+// Background leaves animation
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+class Leaf{constructor(){this.x=Math.random()*canvas.width;this.y=Math.random()*canvas.height;this.size=Math.random()*20+10;this.speedY=Math.random()*1+0.5;this.speedX=Math.random()*0.5-0.25;this.angle=Math.random()*2*Math.PI;this.spin=Math.random()*0.05-0.025;}update(){this.y-=this.speedY;this.x+=this.speedX;this.angle+=this.spin;if(this.y<0)this.y=canvas.height+this.size;if(this.x>canvas.width)this.x=-this.size;if(this.x<-this.size)this.x=canvas.width+this.size;}draw(){ctx.save();ctx.translate(this.x,this.y);ctx.rotate(this.angle);ctx.fillStyle="rgba(76,175,80,0.6)";ctx.beginPath();ctx.ellipse(0,0,this.size*0.4,this.size,0,0,2*Math.PI);ctx.fill();ctx.restore();}}
+let leaves=[];for(let i=0;i<60;i++)leaves.push(new Leaf());function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);leaves.forEach(l=>{l.update();l.draw();});requestAnimationFrame(animate);}animate();
+
+// Cart functionality
+let cart = {};
+const cartToggle = document.getElementById('cartToggle');
+const cartSidebar = document.getElementById('cartSidebar');
+const cartItemsDiv = document.getElementById('cartItems');
+const cartCount = document.getElementById('cartCount');
+const cartTotal = document.getElementById('cartTotal');
+const completeOrderBtn = document.getElementById('completeOrder');
+const cartSnapshotBtn = document.getElementById('cartSnapshot');
+
+cartToggle.addEventListener('click',()=>cartSidebar.classList.toggle('active'));
+
+function updateCartDisplay(){
+    cartItemsDiv.innerHTML='';
+    let total=0;
+    for(let key in cart){
+        let item=cart[key];
+        total+=item.price*item.qty;
+        const div=document.createElement('div');
+        div.classList.add('cart-item');
+        div.innerHTML=`
+            <span>${item.name}</span>
+            <input type="number" min="1" value="${item.qty}" data-id="${key}">
+            <span>$${(item.price*item.qty).toFixed(2)}</span>
+            <button class="remove-item" data-id="${key}"><i class="fas fa-trash"></i></button>
+        `;
+        cartItemsDiv.appendChild(div);
+    }
+    cartCount.innerText=Object.keys(cart).length;
+    cartTotal.innerText='Total: $'+total.toFixed(2);
+
+    cartItemsDiv.querySelectorAll('.remove-item').forEach(btn=>{
+        btn.addEventListener('click',()=>{ delete cart[btn.dataset.id]; updateCartDisplay(); });
+    });
+    cartItemsDiv.querySelectorAll('input').forEach(input=>{
+        input.addEventListener('change',(e)=>{
+            let id=e.target.dataset.id;
+            let val=parseInt(e.target.value);
+            if(val<1) val=1;
+            cart[id].qty=val;
+            updateCartDisplay();
+        });
+    });
+}
+
+// Add to cart
+document.querySelectorAll('.add-to-cart').forEach((btn,i)=>{
+    btn.addEventListener('click',()=>{
+        const prod=btn.closest('.product');
+        const name=prod.querySelector('h3').innerText;
+        const price=parseFloat(prod.dataset.price);
+        const file=prod.dataset.file;
+        if(cart[i]) cart[i].qty+=1;
+        else cart[i]={name:name,price:price,qty:1,file:file};
+        updateCartDisplay();
+        cartSidebar.classList.add('active');
+        completeOrderBtn.style.display='block';
+    });
+});
+
+// Promo codes smart
+const promoCodes = {
+    "HSC2025": { discount: 0.1, used: false },
+    "BigTools2025": { discount: 0.05, used: false },
+    "Mega2025": { discount: 0.15, used: false }
+};
+
+document.getElementById('applyCode').addEventListener('click',()=>{
+    const code = document.getElementById('promoCode').value.trim();
+    let total = 0;
+    for(let key in cart) total += cart[key].price * cart[key].qty;
+
+    if(!code || !promoCodes[code]){
+        alert('Invalid code!');
+        return;
+    }
+
+    if(promoCodes[code].used){
+        alert('This code has already been used!');
+        return;
+    }
+
+    if(total < 10){ // الشرط: الطلب فوق 10$
+        alert('Your order total must be at least $10 to use this code.');
+        return;
+    }
+
+    // تطبيق الخصم
+    let discount = promoCodes[code].discount;
+    for(let key in cart){
+        cart[key].price = cart[key].price * (1-discount);
+    }
+    promoCodes[code].used = true; // يمنع إعادة الاستخدام
+    updateCartDisplay();
+    alert(`Code applied! You got ${(discount*100).toFixed(0)}% off.`);
+});
+
+// Complete Order
+completeOrderBtn.addEventListener('click',()=>{
+    if(Object.keys(cart).length===0){ alert('Add products first!'); return; }
+    cartSnapshotBtn.style.display='block'; 
+    alert('Order completed! You can now save/send your cart.');
+});
+
+// Snapshot cart for WhatsApp
+cartSnapshotBtn.addEventListener('click',()=>{
+    html2canvas(cartSidebar).then(canvas=>{
+        const dataUrl=canvas.toDataURL('image/png');
+        const a=document.createElement('a');
+        a.href=dataUrl;
+        a.download='cart.png';
+        a.click();
+        window.open(`https://wa.me/212660362837?text=Hello%20I%20want%20this%20order%20${encodeURIComponent(dataUrl)}`,'_blank');
+    });
+});
+</script>
+
+</body>
+</html>
